@@ -3,7 +3,7 @@
 Docker images based on the [official Docker PHP images](https://hub.docker.com/_/php/) with
 the [Microsoft SQL Server Driver](https://github.com/Microsoft/msphpsql) already installed.
 
-The images are built and retagged based on their corresponding upstream once a week at night.
+The images are checked every 3 hours against their corresponding upstream images and rebuilt when an upstream layer prefix changes. Pushes and manual `workflow_dispatch` runs rebuild all 24 images; pull requests rebuild only the 16 base images.
 
 ## Usage
 
