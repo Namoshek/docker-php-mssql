@@ -18,7 +18,7 @@ jobs:
       changed: ${{ steps.detect.outputs.changed }}
       swoole_changed: ${{ steps.detect.outputs.swoole_changed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Compare upstream and published layer digests
         id: detect
