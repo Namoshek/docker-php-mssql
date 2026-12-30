@@ -3,7 +3,7 @@
 Docker images based on the [official Docker PHP images](https://hub.docker.com/_/php/) with
 the [Microsoft SQL Server Driver](https://github.com/Microsoft/msphpsql) already installed.
 
-The images are checked every 3 hours against their corresponding upstream images and rebuilt when an upstream layer prefix changes. Pushes and manual `workflow_dispatch` runs rebuild all 24 images; pull requests rebuild only the 16 base images.
+The images are checked every 3 hours against their corresponding upstream images and rebuilt when an upstream layer prefix changes. Pushes and manual `workflow_dispatch` runs rebuild all 22 images; pull requests rebuild only the 16 base images.
 
 ## Usage
 
@@ -13,6 +13,33 @@ To run a container with an image, you can also use `docker run namoshek/php-mssq
 ## Available Versions
 
 For the moment, the primary goal of this repository is to support the following configurations:
+
+- PHP 8.6 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+
+  - With nano, nodejs, npm, yarn and composer added to the CLI version
+  - With bcmath, exif, gd, intl, pcntl, redis, and zip as additional PHP extensions (Zend OPcache is already enabled in the base image; ds and pcov are not available for PHP 8.6)
+  - Tags: `namoshek/php-mssql:8.6-cli-alpine`, `namoshek/php-mssql:8.6-fpm-alpine`
+
+- PHP 8.6 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+
+  - With nano, nodejs, npm, yarn and composer added to the CLI version
+  - With bcmath, exif, gd, intl, pcntl, redis, and zip as additional PHP extensions (Zend OPcache is already enabled in the base image; ds and pcov are not available for PHP 8.6)
+  - Tags: `namoshek/php-mssql:8.6-cli`, `namoshek/php-mssql:8.6-fpm`
+
+- PHP 8.5 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+
+  - With nano, nodejs, npm, yarn and composer added to the CLI version
+  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
+  - With pcov as additional PHP extension on the CLI image
+  - Tags: `namoshek/php-mssql:8.5-cli-alpine`, `namoshek/php-mssql:8.5-fpm-alpine`
+  - Tags: `namoshek/php-mssql:8.5-cli-alpine-swoole`, `namoshek/php-mssql:8.5-fpm-alpine-swoole` (with Swoole PHP extension)
+
+- PHP 8.5 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+
+  - With nano, nodejs, npm, yarn and composer added to the CLI version
+  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
+  - With pcov as additional PHP extension on the CLI image
+  - Tags: `namoshek/php-mssql:8.5-cli`, `namoshek/php-mssql:8.5-fpm`
 
 - PHP 8.4 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
 
@@ -44,35 +71,7 @@ For the moment, the primary goal of this repository is to support the following 
   - With pcov as additional PHP extension on the CLI image
   - Tags: `namoshek/php-mssql:8.3-cli`, `namoshek/php-mssql:8.3-fpm`
 
-- PHP 8.2 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
 
-  - With nano, nodejs, npm, yarn and composer added to the CLI version
-  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
-  - With pcov as additional PHP extension on the CLI image
-  - Tags: `namoshek/php-mssql:8.2-cli-alpine`, `namoshek/php-mssql:8.2-fpm-alpine`
-  - Tags: `namoshek/php-mssql:8.2-cli-alpine-swoole`, `namoshek/php-mssql:8.2-fpm-alpine-swoole` (with Swoole PHP extension)
-
-- PHP 8.2 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
-
-  - With nano, nodejs, npm, yarn and composer added to the CLI version
-  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
-  - With pcov as additional PHP extension on the CLI image
-  - Tags: `namoshek/php-mssql:8.2-cli`, `namoshek/php-mssql:8.2-fpm`
-
-- PHP 8.1 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
-
-  - With nano, nodejs, npm, yarn and composer added to the CLI version
-  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
-  - With pcov as additional PHP extension on the CLI image
-  - Tags: `namoshek/php-mssql:8.1-cli-alpine`, `namoshek/php-mssql:8.1-fpm-alpine`
-  - Tags: `namoshek/php-mssql:8.1-cli-alpine-swoole`, `namoshek/php-mssql:8.1-fpm-alpine-swoole` (with Swoole PHP extension)
-
-- PHP 8.1 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
-
-  - With nano, nodejs, npm, yarn and composer added to the CLI version
-  - With bcmath, ds, exif, gd, intl, opcache, pcntl, redis, and zip as additional PHP extensions
-  - With pcov as additional PHP extension on the CLI image
-  - Tags: `namoshek/php-mssql:8.1-cli`, `namoshek/php-mssql:8.1-fpm`
 
 The exact versions can vary from build to build.
 To see a list of all available tags, please have a look at the [Docker Hub image page](https://hub.docker.com/r/namoshek/php-mssql).
@@ -85,6 +84,10 @@ The following images are not built anymore, but old builds may still be availabl
 - PHP 7.4 (based on Debian Buster) + Microsoft ODBC Driver 17 + sqlsrv + pdo_sqlsrv (FPM and CLI)
 - PHP 8.0 (based on Alpine Linux) + Microsoft ODBC Driver 17 + sqlsrv + pdo_sqlsrv (FPM and CLI)
 - PHP 8.0 (based on Debian Buster) + Microsoft ODBC Driver 17 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+- PHP 8.1 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+- PHP 8.1 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+- PHP 8.2 (based on Alpine Linux) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
+- PHP 8.2 (based on Debian Bookworm) + Microsoft ODBC Driver 18 + sqlsrv + pdo_sqlsrv (FPM and CLI)
 
 ## Configuration
 
@@ -98,10 +101,10 @@ After cloning the repository, the images can be built locally using the followin
 docker build -t namoshek/php-mssql:<tag> <version>/<type>
 ```
 
-Building the PHP 8.2 CLI image looks like this:
+Building the PHP 8.5 CLI image looks like this:
 
 ```sh
-docker build -t namoshek/php-mssql:8.2-cli 8.2/cli
+docker build -t namoshek/php-mssql:8.5-cli 8.5/cli
 ```
 
 ## Contributing

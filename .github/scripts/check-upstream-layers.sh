@@ -11,14 +11,6 @@ set -uo pipefail
 EVENT="${1:-schedule}"
 
 ALL_BASES=(
-  "8.1-cli-bookworm"
-  "8.1-cli-alpine"
-  "8.1-fpm-bookworm"
-  "8.1-fpm-alpine"
-  "8.2-cli-bookworm"
-  "8.2-cli-alpine"
-  "8.2-fpm-bookworm"
-  "8.2-fpm-alpine"
   "8.3-cli-bookworm"
   "8.3-cli-alpine"
   "8.3-fpm-bookworm"
@@ -27,19 +19,25 @@ ALL_BASES=(
   "8.4-cli-alpine"
   "8.4-fpm-bookworm"
   "8.4-fpm-alpine"
+  "8.5-cli-bookworm"
+  "8.5-cli-alpine"
+  "8.5-fpm-bookworm"
+  "8.5-fpm-alpine"
+  "8.6-cli-bookworm"
+  "8.6-cli-alpine"
+  "8.6-fpm-bookworm"
+  "8.6-fpm-alpine"
 )
 
 # Alpine bases that have a Swoole variant derived from the published
 # php-mssql image (rather than directly from upstream php).
 SWOOLE_BASES=(
-  "8.1-cli-alpine"
-  "8.1-fpm-alpine"
-  "8.2-cli-alpine"
-  "8.2-fpm-alpine"
   "8.3-cli-alpine"
   "8.3-fpm-alpine"
   "8.4-cli-alpine"
   "8.4-fpm-alpine"
+  "8.5-cli-alpine"
+  "8.5-fpm-alpine"
 )
 
 if [ "$EVENT" != "schedule" ]; then

@@ -24,7 +24,112 @@ jobs:
         id: detect
         run: .github/scripts/check-upstream-layers.sh "${{ github.event_name }}"
 
-  # PHP 8.4 Alpine Linux with Swoole Extension
+  # PHP 8.6 Alpine Linux
+  build-8_6-cli-alpine:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.6-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.6-cli-alpine')
+    secrets: inherit
+    with:
+      source-directory: 8.6/cli-alpine
+      image-tag: namoshek/php-mssql:8.6-cli-alpine
+
+  build-8_6-fpm-alpine:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.6-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.6-fpm-alpine')
+    secrets: inherit
+    with:
+      source-directory: 8.6/fpm-alpine
+      image-tag: namoshek/php-mssql:8.6-fpm-alpine
+
+  # PHP 8.6 Debian
+  build-8_6-cli:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.6-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.6-cli-bookworm')
+    secrets: inherit
+    with:
+      source-directory: 8.6/cli
+      image-tag: namoshek/php-mssql:8.6-cli
+
+  build-8_6-fpm:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.6-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.6-fpm-bookworm')
+    secrets: inherit
+    with:
+      source-directory: 8.6/fpm
+      image-tag: namoshek/php-mssql:8.6-fpm
+
+  # PHP 8.5 with Swoole Extension
+  build-8_5-cli-alpine-swoole:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-cli-alpine-swoole
+    needs: [detect-upstream, build-8_5-cli-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_5-cli-alpine.result == 'success' || needs.build-8_5-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.5-cli-alpine-swoole'))
+    secrets: inherit
+    with:
+      source-directory: 8.5/cli-alpine-swoole
+      image-tag: namoshek/php-mssql:8.5-cli-alpine-swoole
+
+  build-8_5-fpm-alpine-swoole:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-fpm-alpine-swoole
+    needs: [detect-upstream, build-8_5-fpm-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_5-fpm-alpine.result == 'success' || needs.build-8_5-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.5-fpm-alpine-swoole'))
+    secrets: inherit
+    with:
+      source-directory: 8.5/fpm-alpine-swoole
+      image-tag: namoshek/php-mssql:8.5-fpm-alpine-swoole
+
+  # PHP 8.5 Alpine Linux
+  build-8_5-cli-alpine:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-cli-alpine')
+    secrets: inherit
+    with:
+      source-directory: 8.5/cli-alpine
+      image-tag: namoshek/php-mssql:8.5-cli-alpine
+
+  build-8_5-fpm-alpine:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-fpm-alpine')
+    secrets: inherit
+    with:
+      source-directory: 8.5/fpm-alpine
+      image-tag: namoshek/php-mssql:8.5-fpm-alpine
+
+  # PHP 8.5 Debian
+  build-8_5-cli:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-cli-bookworm')
+    secrets: inherit
+    with:
+      source-directory: 8.5/cli
+      image-tag: namoshek/php-mssql:8.5-cli
+
+  build-8_5-fpm:
+    uses: ./.github/workflows/create-and-test-docker-image.yml
+    name: namoshek/php-mssql:8.5-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.5-fpm-bookworm')
+    secrets: inherit
+    with:
+      source-directory: 8.5/fpm
+      image-tag: namoshek/php-mssql:8.5-fpm
+
+  # PHP 8.4 with Swoole Extension
   build-8_4-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-cli-alpine-swoole
@@ -87,7 +192,7 @@ jobs:
       source-directory: 8.4/fpm
       image-tag: namoshek/php-mssql:8.4-fpm
 
-  # PHP 8.3 Alpine Linux with Swoole Extension
+  # PHP 8.3 with Swoole Extension
   build-8_3-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-cli-alpine-swoole
@@ -149,129 +254,3 @@ jobs:
     with:
       source-directory: 8.3/fpm
       image-tag: namoshek/php-mssql:8.3-fpm
-
-  # PHP 8.2 Alpine Linux with Swoole Extension
-  build-8_2-cli-alpine-swoole:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-cli-alpine-swoole
-    needs: [detect-upstream, build-8_2-cli-alpine]
-    if: always() && github.event_name != 'pull_request' && (needs.build-8_2-cli-alpine.result == 'success' || needs.build-8_2-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.2-cli-alpine-swoole'))
-    secrets: inherit
-    with:
-      source-directory: 8.2/cli-alpine-swoole
-      image-tag: namoshek/php-mssql:8.2-cli-alpine-swoole
-
-  build-8_2-fpm-alpine-swoole:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-fpm-alpine-swoole
-    needs: [detect-upstream, build-8_2-fpm-alpine]
-    if: always() && github.event_name != 'pull_request' && (needs.build-8_2-fpm-alpine.result == 'success' || needs.build-8_2-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.2-fpm-alpine-swoole'))
-    secrets: inherit
-    with:
-      source-directory: 8.2/fpm-alpine-swoole
-      image-tag: namoshek/php-mssql:8.2-fpm-alpine-swoole
-
-  # PHP 8.2 Alpine Linux
-  build-8_2-cli-alpine:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-cli-alpine
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-alpine')
-    secrets: inherit
-    with:
-      source-directory: 8.2/cli-alpine
-      image-tag: namoshek/php-mssql:8.2-cli-alpine
-
-  build-8_2-fpm-alpine:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-fpm-alpine
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-alpine')
-    secrets: inherit
-    with:
-      source-directory: 8.2/fpm-alpine
-      image-tag: namoshek/php-mssql:8.2-fpm-alpine
-
-  # PHP 8.2 Debian
-  build-8_2-cli:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-cli
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-bookworm')
-    secrets: inherit
-    with:
-      source-directory: 8.2/cli
-      image-tag: namoshek/php-mssql:8.2-cli
-
-  build-8_2-fpm:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.2-fpm
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-bookworm')
-    secrets: inherit
-    with:
-      source-directory: 8.2/fpm
-      image-tag: namoshek/php-mssql:8.2-fpm
-
-  # PHP 8.1 Alpine Linux with Swoole Extension
-  build-8_1-cli-alpine-swoole:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-cli-alpine-swoole
-    needs: [detect-upstream, build-8_1-cli-alpine]
-    if: always() && github.event_name != 'pull_request' && (needs.build-8_1-cli-alpine.result == 'success' || needs.build-8_1-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.1-cli-alpine-swoole'))
-    secrets: inherit
-    with:
-      source-directory: 8.1/cli-alpine-swoole
-      image-tag: namoshek/php-mssql:8.1-cli-alpine-swoole
-
-  build-8_1-fpm-alpine-swoole:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-fpm-alpine-swoole
-    needs: [detect-upstream, build-8_1-fpm-alpine]
-    if: always() && github.event_name != 'pull_request' && (needs.build-8_1-fpm-alpine.result == 'success' || needs.build-8_1-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.1-fpm-alpine-swoole'))
-    secrets: inherit
-    with:
-      source-directory: 8.1/fpm-alpine-swoole
-      image-tag: namoshek/php-mssql:8.1-fpm-alpine-swoole
-
-  # PHP 8.1 Alpine Linux
-  build-8_1-cli-alpine:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-cli-alpine
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-alpine')
-    secrets: inherit
-    with:
-      source-directory: 8.1/cli-alpine
-      image-tag: namoshek/php-mssql:8.1-cli-alpine
-
-  build-8_1-fpm-alpine:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-fpm-alpine
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-alpine')
-    secrets: inherit
-    with:
-      source-directory: 8.1/fpm-alpine
-      image-tag: namoshek/php-mssql:8.1-fpm-alpine
-
-  # PHP 8.1 Debian
-  build-8_1-cli:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-cli
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-bookworm')
-    secrets: inherit
-    with:
-      source-directory: 8.1/cli
-      image-tag: namoshek/php-mssql:8.1-cli
-
-  build-8_1-fpm:
-    uses: ./.github/workflows/create-and-test-docker-image.yml
-    name: namoshek/php-mssql:8.1-fpm
-    needs: detect-upstream
-    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-bookworm')
-    secrets: inherit
-    with:
-      source-directory: 8.1/fpm
-      image-tag: namoshek/php-mssql:8.1-fpm
