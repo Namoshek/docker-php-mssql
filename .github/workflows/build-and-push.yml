@@ -7,16 +7,29 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   schedule:
-    - cron: "0 2 * * 0" # Weekly on Sundays at 02:00
+    - cron: "0 */3 * * *" # Every 3 hours
   workflow_dispatch: {}
 
 jobs:
+  detect-upstream:
+    name: Detect upstream PHP layer changes
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.detect.outputs.changed }}
+      swoole_changed: ${{ steps.detect.outputs.swoole_changed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare upstream and published layer digests
+        id: detect
+        run: .github/scripts/check-upstream-layers.sh "${{ github.event_name }}"
+
   # PHP 8.4 Alpine Linux with Swoole Extension
   build-8_4-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-cli-alpine-swoole
-    needs: build-8_4-cli-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_4-cli-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_4-cli-alpine.result == 'success' || needs.build-8_4-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.4-cli-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.4/cli-alpine-swoole
@@ -25,8 +38,8 @@ jobs:
   build-8_4-fpm-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-fpm-alpine-swoole
-    needs: build-8_4-fpm-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_4-fpm-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_4-fpm-alpine.result == 'success' || needs.build-8_4-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.4-fpm-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.4/fpm-alpine-swoole
@@ -36,6 +49,8 @@ jobs:
   build-8_4-cli-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-cli-alpine')
     secrets: inherit
     with:
       source-directory: 8.4/cli-alpine
@@ -44,6 +59,8 @@ jobs:
   build-8_4-fpm-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-fpm-alpine')
     secrets: inherit
     with:
       source-directory: 8.4/fpm-alpine
@@ -53,6 +70,8 @@ jobs:
   build-8_4-cli:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-cli-bookworm')
     secrets: inherit
     with:
       source-directory: 8.4/cli
@@ -61,6 +80,8 @@ jobs:
   build-8_4-fpm:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.4-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.4-fpm-bookworm')
     secrets: inherit
     with:
       source-directory: 8.4/fpm
@@ -70,8 +91,8 @@ jobs:
   build-8_3-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-cli-alpine-swoole
-    needs: build-8_3-cli-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_3-cli-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_3-cli-alpine.result == 'success' || needs.build-8_3-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.3-cli-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.3/cli-alpine-swoole
@@ -80,8 +101,8 @@ jobs:
   build-8_3-fpm-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-fpm-alpine-swoole
-    needs: build-8_3-fpm-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_3-fpm-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_3-fpm-alpine.result == 'success' || needs.build-8_3-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.3-fpm-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.3/fpm-alpine-swoole
@@ -91,6 +112,8 @@ jobs:
   build-8_3-cli-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-cli-alpine')
     secrets: inherit
     with:
       source-directory: 8.3/cli-alpine
@@ -99,6 +122,8 @@ jobs:
   build-8_3-fpm-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-fpm-alpine')
     secrets: inherit
     with:
       source-directory: 8.3/fpm-alpine
@@ -108,6 +133,8 @@ jobs:
   build-8_3-cli:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-cli-bookworm')
     secrets: inherit
     with:
       source-directory: 8.3/cli
@@ -116,6 +143,8 @@ jobs:
   build-8_3-fpm:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.3-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.3-fpm-bookworm')
     secrets: inherit
     with:
       source-directory: 8.3/fpm
@@ -125,8 +154,8 @@ jobs:
   build-8_2-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-cli-alpine-swoole
-    needs: build-8_2-cli-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_2-cli-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_2-cli-alpine.result == 'success' || needs.build-8_2-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.2-cli-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.2/cli-alpine-swoole
@@ -135,8 +164,8 @@ jobs:
   build-8_2-fpm-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-fpm-alpine-swoole
-    needs: build-8_2-fpm-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_2-fpm-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_2-fpm-alpine.result == 'success' || needs.build-8_2-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.2-fpm-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.2/fpm-alpine-swoole
@@ -146,6 +175,8 @@ jobs:
   build-8_2-cli-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-alpine')
     secrets: inherit
     with:
       source-directory: 8.2/cli-alpine
@@ -154,6 +185,8 @@ jobs:
   build-8_2-fpm-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-alpine')
     secrets: inherit
     with:
       source-directory: 8.2/fpm-alpine
@@ -163,6 +196,8 @@ jobs:
   build-8_2-cli:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-cli-bookworm')
     secrets: inherit
     with:
       source-directory: 8.2/cli
@@ -171,6 +206,8 @@ jobs:
   build-8_2-fpm:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.2-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.2-fpm-bookworm')
     secrets: inherit
     with:
       source-directory: 8.2/fpm
@@ -180,8 +217,8 @@ jobs:
   build-8_1-cli-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-cli-alpine-swoole
-    needs: build-8_1-cli-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_1-cli-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_1-cli-alpine.result == 'success' || needs.build-8_1-cli-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.1-cli-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.1/cli-alpine-swoole
@@ -190,8 +227,8 @@ jobs:
   build-8_1-fpm-alpine-swoole:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-fpm-alpine-swoole
-    needs: build-8_1-fpm-alpine
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [detect-upstream, build-8_1-fpm-alpine]
+    if: always() && github.event_name != 'pull_request' && (needs.build-8_1-fpm-alpine.result == 'success' || needs.build-8_1-fpm-alpine.result == 'skipped') && (contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-alpine') || contains(fromJSON(needs.detect-upstream.outputs.swoole_changed), '8.1-fpm-alpine-swoole'))
     secrets: inherit
     with:
       source-directory: 8.1/fpm-alpine-swoole
@@ -201,6 +238,8 @@ jobs:
   build-8_1-cli-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-cli-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-alpine')
     secrets: inherit
     with:
       source-directory: 8.1/cli-alpine
@@ -209,6 +248,8 @@ jobs:
   build-8_1-fpm-alpine:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-fpm-alpine
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-alpine')
     secrets: inherit
     with:
       source-directory: 8.1/fpm-alpine
@@ -218,6 +259,8 @@ jobs:
   build-8_1-cli:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-cli
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-cli-bookworm')
     secrets: inherit
     with:
       source-directory: 8.1/cli
@@ -226,6 +269,8 @@ jobs:
   build-8_1-fpm:
     uses: ./.github/workflows/create-and-test-docker-image.yml
     name: namoshek/php-mssql:8.1-fpm
+    needs: detect-upstream
+    if: contains(fromJSON(needs.detect-upstream.outputs.changed), '8.1-fpm-bookworm')
     secrets: inherit
     with:
       source-directory: 8.1/fpm
